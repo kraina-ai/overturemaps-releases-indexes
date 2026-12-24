@@ -1,4 +1,4 @@
-name: "Generate an index for the Overture Maps wide format release and create a PR"
+name: "Generate a hierarchy index for the Overture Maps release and create a PR"
 on:
   workflow_dispatch:
     inputs:
@@ -34,11 +34,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.CICD_PAT_TOKEN }}
         with:
-          branch: ${{ format('release_wide_form/{0}', inputs.releaseVersion) }}
+          branch: ${{ format('release_hierarchy/{0}', inputs.releaseVersion) }}
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.CICD_PAT_TOKEN }}
-          ref: ${{ format('release_wide_form/{0}', inputs.releaseVersion) }}
+          ref: ${{ format('release_hierarchy/{0}', inputs.releaseVersion) }}
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -53,10 +53,10 @@ jobs:
           timeout_minutes: 600
           max_attempts: 5
           retry_on: error
-          command: python generate_wide_form_release_index.py "${{ inputs.releaseVersion }}"
+          command: python generate_hierarchy_release_index.py "${{ inputs.releaseVersion }}"
       - name: Create commit
         run: |
-          git add . && git commit -m "${{ format('feat(CI/CD){0} add {1} wide form release index', ':', inputs.releaseVersion) }}"
+          git add . && git commit -m "${{ format('feat(CI/CD){0} add {1} hierarchy release index', ':', inputs.releaseVersion) }}"
       - name: Push changes
         uses: nick-fields/retry@v3
         with:
@@ -74,14 +74,14 @@ jobs:
       #     rebase: true
       #     message: ${{ format('feat(CI/CD){0} consolidate {1} release index', ':', inputs.releaseVersion) }}
       - name: Create pull request
-        run: gh pr create -B main -H ${{ format('release_wide_form/{0}', inputs.releaseVersion) }} --title '${{ format('feat(CI/CD){0} add {1} wide form release index', ':', inputs.releaseVersion) }}' --body 'Created by Github action'
+        run: gh pr create -B main -H ${{ format('release_hierarchy/{0}', inputs.releaseVersion) }} --title '${{ format('feat(CI/CD){0} add {1} hierarchy release index', ':', inputs.releaseVersion) }}' --body 'Created by Github action'
         env:
             GITHUB_TOKEN: ${{ secrets.CICD_PAT_TOKEN }}
       - name: Find pull request
         uses: juliangruber/find-pull-request-action@v1
         id: find-pull-request
         with:
-          branch: ${{ format('release_wide_form/{0}', inputs.releaseVersion) }}
+          branch: ${{ format('release_hierarchy/{0}', inputs.releaseVersion) }}
       - name: Merge pull request
         uses: juliangruber/merge-pull-request-action@v1
         with:
