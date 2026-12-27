@@ -1,4 +1,4 @@
-name: "Check available Overture Maps releases and dispatch generation of wide format release indexes"
+name: "Check available Overture Maps releases and dispatch generation of hierarchy release indexes"
 on:
   schedule:
     - cron: "0 1 * * *"
@@ -29,7 +29,7 @@ jobs:
           uv pip install -r requirements.txt --system --no-cache
       - id: matrix
         name: Run Python script
-        run: python display_available_releases_for_wide_form.py >> $GITHUB_OUTPUT
+        run: python display_available_releases_for_hierarchy.py >> $GITHUB_OUTPUT
 
   dispatch_generation:
     name: Dispatch release index generation
@@ -38,7 +38,7 @@ jobs:
     strategy:
       matrix:
         release: ${{fromJSON(needs.fetch_releases.outputs.matrix)}}
-    uses: ./.github/workflows/generate_wide_form_release_index.yml
+    uses: ./.github/workflows/generate_hierarchy_release_index.yml
     with:
       releaseVersion: ${{ matrix.release }}
     secrets: inherit
